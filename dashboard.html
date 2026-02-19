@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventManager Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root {
+  --bg: #060a14;
+  --surface: #0d1526;
+  --surface2: #131f35;
+  --border: #1e3057;
+  --accent: #6366f1;
+  --accent2: #8b5cf6;
+  --green: #10b981;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --blue: #3b82f6;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --card: #0f1b30;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3,.title{font-family:'Syne',sans-serif}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ─── HEADER ─────────────────────────────── */
+.header{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+  height:64px;
+  display:flex;
+  align-items:center;
+  gap:20px;
+  flex-shrink:0;
+  position:relative;
+  z-index:100;
+}
+.logo{
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:20px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  white-space:nowrap;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.logo-icon{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:#fff;
+  -webkit-text-fill-color:#fff;
+  flex-shrink:0;
+}
+.header-selects{display:flex;gap:10px;align-items:center}
+select{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:8px 14px;
+  border-radius:8px;
+  font-family:'DM Sans',sans-serif;
+  font-size:13px;
+  cursor:pointer;
+  outline:none;
+  transition:border-color .2s;
+  min-width:180px;
+}
+select:hover,select:focus{border-color:var(--accent)}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:8px;border:none;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 20px rgba(99,102,241,.4)}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover:not(:disabled){background:#059669}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover:not(:disabled){background:#dc2626}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  animation:pulse 2s infinite;
+}
+.status-dot.connected{background:var(--green)}
+.status-dot.disconnected{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ─── NAV TABS ───────────────────────────── */
+.nav-tabs{
+  display:flex;gap:4px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+  flex-shrink:0;
+}
+.nav-tab{
+  padding:12px 18px;font-family:'Syne',sans-serif;font-size:13px;
+  border:none;background:none;color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .2s;
+  display:flex;align-items:center;gap:7px;
+}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ─── MAIN LAYOUT ────────────────────────── */
+.main{flex:1;display:flex;overflow:hidden}
+.panel{display:none;flex:1;overflow:hidden}
+.panel.active{display:flex}
+
+/* ─── SIDEBAR ────────────────────────────── */
+.sidebar{
+  width:300px;flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sidebar-head{
+  padding:16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sidebar-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.badge{
+  background:var(--accent);color:#fff;
+  padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;
+}
+.badge.pending{background:var(--amber)}
+.badge.approved{background:var(--green)}
+.badge.rejected{background:var(--red)}
+.badge.checked{background:var(--blue)}
+.search-wrap{padding:12px;border-bottom:1px solid var(--border)}
+.search-wrap input{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:8px 12px;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:13px;outline:none;
+}
+.search-wrap input:focus{border-color:var(--accent)}
+.list{flex:1;overflow-y:auto}
+.list-item{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:all .2s;
+}
+.list-item:hover{background:var(--surface2)}
+.list-item.active{background:rgba(99,102,241,.15);border-left:3px solid var(--accent)}
+.list-item-name{font-weight:500;font-size:14px;margin-bottom:3px}
+.list-item-sub{font-size:12px;color:var(--muted)}
+.list-item-meta{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.status-pill{
+  padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;
+}
+.status-pill.pending{background:rgba(245,158,11,.2);color:var(--amber)}
+.status-pill.approved{background:rgba(16,185,129,.2);color:var(--green)}
+.status-pill.rejected{background:rgba(239,68,68,.2);color:var(--red)}
+.status-pill.checked_in{background:rgba(59,130,246,.2);color:var(--blue)}
+
+/* ─── CONTENT AREA ───────────────────────── */
+.content{flex:1;overflow-y:auto;padding:24px;background:var(--bg)}
+
+/* ─── PLACEHOLDER ────────────────────────── */
+.placeholder{
+  height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;color:var(--muted);text-align:center;
+}
+.placeholder-icon{font-size:64px;margin-bottom:20px;opacity:.3}
+.placeholder h3{font-family:'Syne',sans-serif;font-size:20px;margin-bottom:8px;color:var(--text);opacity:.5}
+
+/* ─── STAT CARDS ─────────────────────────── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:20px;position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:-20px;right:-20px;
+  width:80px;height:80px;border-radius:50%;opacity:.1;
+}
+.stat-card.total::before{background:var(--accent)}
+.stat-card.approved::before{background:var(--green)}
+.stat-card.rejected::before{background:var(--red)}
+.stat-card.pending::before{background:var(--amber)}
+.stat-card.checked::before{background:var(--blue)}
+.stat-val{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;line-height:1}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.stat-icon{font-size:20px;margin-bottom:12px}
+.stat-card.total .stat-icon{color:var(--accent)}
+.stat-card.approved .stat-icon{color:var(--green)}
+.stat-card.rejected .stat-icon{color:var(--red)}
+.stat-card.pending .stat-icon{color:var(--amber)}
+.stat-card.checked .stat-icon{color:var(--blue)}
+
+/* ─── DETAIL CARD ────────────────────────── */
+.detail-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.detail-header{
+  background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(139,92,246,.1));
+  padding:24px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;
+}
+.detail-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:4px}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.detail-body{padding:24px}
+.fields-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.field-item{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:14px;
+}
+.field-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.field-value{font-size:14px;word-break:break-word}
+.qr-section{
+  margin-top:24px;padding:24px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  display:flex;align-items:center;gap:24px;
+}
+.qr-img{width:140px;height:140px;border-radius:8px;border:3px solid var(--accent)}
+
+/* ─── IMAGE PREVIEW ──────────────────────── */
+.img-preview{
+  margin-top:20px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:20px;
+}
+.img-preview img{max-width:100%;max-height:300px;border-radius:8px;cursor:pointer;transition:.2s}
+.img-preview img:hover{transform:scale(1.02)}
+.img-actions{margin-top:12px;display:flex;gap:10px}
+
+/* ─── MODAL ──────────────────────────────── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);
+  z-index:1000;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:28px;min-width:400px;max-width:90vw;max-height:90vh;
+  overflow-y:auto;animation:modalIn .25s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+.modal-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:13px;color:var(--muted);margin-bottom:6px;display:block}
+.form-input{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:10px 14px;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:14px;outline:none;
+  transition:border-color .2s;
+}
+.form-input:focus{border-color:var(--accent)}
+textarea.form-input{resize:vertical;min-height:100px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+/* ─── IMAGE MODAL ────────────────────────── */
+.img-modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.95);z-index:2000;
+  align-items:center;justify-content:center;cursor:pointer;
+}
+.img-modal.open{display:flex}
+.img-modal img{max-width:90vw;max-height:90vh;border-radius:8px}
+.img-modal-close{
+  position:absolute;top:20px;right:24px;
+  color:#fff;font-size:32px;cursor:pointer;z-index:10;
+}
+
+/* ─── SCANNER PANEL ──────────────────────── */
+.scanner-panel{flex:1;display:flex;flex-direction:column;align-items:center;padding:40px;overflow-y:auto}
+.scanner-box{
+  width:100%;max-width:500px;background:var(--card);
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:24px;
+}
+.scanner-head{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  padding:20px 24px;
+  font-family:'Syne',sans-serif;font-size:18px;font-weight:700;
+  display:flex;align-items:center;gap:10px;
+}
+#qr-reader{width:100%!important;border:none!important}
+#qr-reader video{border-radius:0!important}
+.scan-result{
+  width:100%;max-width:500px;background:var(--card);
+  border:1px solid var(--border);border-radius:16px;padding:24px;
+}
+.scan-result.success{border-color:var(--green)}
+.scan-result.error{border-color:var(--red)}
+.scan-attendee-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px}
+.checkin-status{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:16px;
+}
+.checkin-status.in{background:rgba(16,185,129,.2);color:var(--green)}
+.checkin-status.out{background:rgba(245,158,11,.2);color:var(--amber)}
+
+/* ─── LOADING ────────────────────────────── */
+.spinner{
+  width:36px;height:36px;border:3px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-overlay{
+  display:none;position:fixed;inset:0;background:rgba(6,10,20,.7);
+  z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:16px;
+}
+.loading-overlay.show{display:flex}
+
+/* ─── TOAST ──────────────────────────────── */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:3000;display:flex;flex-direction:column;gap:10px}
+.toast{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:14px 18px;min-width:280px;
+  display:flex;align-items:center;gap:12px;
+  animation:toastIn .3s ease;font-size:14px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.toast.success{border-left:4px solid var(--green)}
+.toast.error{border-left:4px solid var(--red)}
+.toast.info{border-left:4px solid var(--accent)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* ─── EDIT CRUD ───────────────────────────── */
+.crud-toolbar{
+  display:flex;gap:10px;align-items:center;
+  padding:16px;border-bottom:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+}
+
+/* ─── EMPTY STATE ────────────────────────── */
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.empty i{font-size:40px;margin-bottom:12px;opacity:.3}
+
+/* responsive */
+@media(max-width:768px){
+  .sidebar{width:240px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .fields-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <span id="loadingText" style="color:var(--muted);font-size:14px">Loading...</span>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+    EventManager Pro
+  </div>
+  <div class="header-selects">
+    <select id="dbSelect" onchange="onDbChange(this.value)">
+      <option value="">Select Database</option>
+    </select>
+    <select id="colSelect" onchange="onColChange(this.value)" disabled>
+      <option value="">Select Collection</option>
+    </select>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-ghost btn-sm" id="exportBtn" onclick="exportExcel()" disabled>
+      <i class="fas fa-download"></i> Export
+    </button>
+    <button class="btn btn-primary btn-sm" id="addDocBtn" onclick="openAddModal()" disabled>
+      <i class="fas fa-plus"></i> Add
+    </button>
+    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+      <div class="status-dot disconnected" id="statusDot"></div>
+      <span id="statusText">Disconnected</span>
+    </div>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('records')" data-tab="records">
+    <i class="fas fa-table"></i> Records
+  </button>
+  <button class="nav-tab" onclick="switchTab('scanner')" data-tab="scanner">
+    <i class="fas fa-qrcode"></i> QR Scanner
+  </button>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── RECORDS PANEL ── -->
+  <div class="panel active" id="panel-records">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span class="sidebar-title" id="sidebarTitle">All Records</span>
+        <span class="badge" id="sidebarCount">0</span>
+      </div>
+      <div style="padding:12px;border-bottom:1px solid var(--border);display:flex;gap:6px">
+        <select id="filterStatus" onchange="applyFilter()" style="flex:1;min-width:0;font-size:12px;padding:6px 10px">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="checked_in">Checked In</option>
+        </select>
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="🔍 Search..." oninput="applyFilter()">
+      </div>
+      <ul class="list" id="docList"></ul>
+    </aside>
+
+    <!-- Content -->
+    <div class="content" id="mainContent">
+      <div class="placeholder">
+        <div class="placeholder-icon"><i class="fas fa-database"></i></div>
+        <h3>Select a collection to begin</h3>
+        <p style="font-size:14px;margin-top:8px">Choose a database and collection from the header</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCANNER PANEL ── -->
+  <div class="panel" id="panel-scanner">
+    <div class="scanner-panel">
+      <h2 style="font-family:'Syne',sans-serif;font-size:24px;margin-bottom:24px;align-self:flex-start">
+        <i class="fas fa-qrcode" style="color:var(--accent)"></i> QR Check-In Scanner
+      </h2>
+
+      <div class="scanner-box">
+        <div class="scanner-head"><i class="fas fa-camera"></i> Point camera at attendee QR code</div>
+        <div id="qr-reader"></div>
+        <div style="padding:16px;display:flex;gap:10px;justify-content:center">
+          <button class="btn btn-primary" id="startScanBtn" onclick="startScanner()">
+            <i class="fas fa-play"></i> Start Camera
+          </button>
+          <button class="btn btn-ghost" id="stopScanBtn" onclick="stopScanner()" style="display:none">
+            <i class="fas fa-stop"></i> Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- Manual entry -->
+      <div style="width:100%;max-width:500px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:24px">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px;font-size:15px">
+          <i class="fas fa-keyboard" style="color:var(--accent)"></i> Manual QR Data Entry
+        </div>
+        <input type="text" class="form-input" id="manualQrInput" placeholder='Paste QR JSON or token here'>
+        <button class="btn btn-primary" style="margin-top:10px;width:100%" onclick="manualScan()">
+          <i class="fas fa-search"></i> Lookup
+        </button>
+      </div>
+
+      <div id="scanResult" style="width:100%;max-width:500px"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── REJECT MODAL ── -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal">
+    <div class="modal-title"><i class="fas fa-times-circle" style="color:var(--red)"></i> Reject Attendee</div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:20px">Please provide a reason for rejection. This will be emailed to the attendee.</p>
+    <div class="form-group">
+      <label class="form-label">Reason for Rejection *</label>
+      <textarea class="form-input" id="rejectReason" placeholder="e.g. Registration incomplete, missing documents, event capacity reached..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('rejectModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="submitReject()"><i class="fas fa-times"></i> Reject & Notify</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD/EDIT DOC MODAL ── -->
+<div class="modal-overlay" id="docModal">
+  <div class="modal" style="min-width:600px">
+    <div class="modal-title" id="docModalTitle"><i class="fas fa-plus" style="color:var(--accent)"></i> Add Document</div>
+    <div id="docFormFields"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('docModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDoc()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DELETE CONFIRM ── -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <div class="modal-title"><i class="fas fa-trash" style="color:var(--red)"></i> Confirm Delete</div>
+    <p style="color:var(--muted);font-size:14px">Are you sure you want to delete this record? This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()"><i class="fas fa-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── IMAGE MODAL ── -->
+<div class="img-modal" id="imgModal" onclick="closeImgModal()">
+  <span class="img-modal-close">&times;</span>
+  <img id="imgModalSrc" src="" alt="Preview">
+</div>
+
+<script>
+const API = 'http://localhost:5000/api';
+
+let state = {
+  db:'', col:'', docs:[], filtered:[], selected:null, details:null,
+  rejectTargetId: null, editingDoc: null, deleteTargetId: null
+};
+
+let qrScanner = null;
+let autoRefreshTimer = null;
+
+// ── UTILS ──────────────────────────────────────────────────────────────────────
+
+function toast(msg, type='info', duration=3500){
+  const t = document.createElement('div');
+  const icons = {success:'check-circle',error:'exclamation-circle',info:'info-circle'};
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="fas fa-${icons[type]||'info-circle'}" style="color:var(--${type==='success'?'green':type==='error'?'red':'accent'})"></i><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(), duration);
+}
+
+function showLoading(msg='Loading...'){
+  document.getElementById('loadingText').textContent = msg;
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading(){ document.getElementById('loadingOverlay').classList.remove('show'); }
+
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function formatKey(k){
+  return k.replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ')
+    .replace(/\s+/g,' ').trim()
+    .replace(/\b\w/g,l=>l.toUpperCase());
+}
+
+function formatColName(n){
+  return n.replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ')
+    .replace(/\s+/g,' ').trim()
+    .replace(/\b\w/g,l=>l.toUpperCase());
+}
+
+function getDocName(doc){
+  const f=['fullName','firstName','candidateName','name','title','email'];
+  for(const k of f) if(doc[k]) return doc[k];
+  return 'Unknown';
+}
+
+function getDocEmail(doc){ return doc.email||doc.mail||doc.Email||''; }
+
+function isImageVal(v){
+  return typeof v==='string'&&(v.startsWith('data:image')||v.startsWith('/9j/')||v.startsWith('iVBOR')
+    ||(v.length>200&&/^[A-Za-z0-9+/=]+$/.test(v.slice(0,100))));
+}
+function isImageKey(k){ return /screenshot|image|photo|picture|img|payment|receipt|signature|avatar|profile/i.test(k); }
+
+function statusLabel(s){
+  if(!s||s==='pending') return '<span class="status-pill pending">Pending</span>';
+  if(s==='approved') return '<span class="status-pill approved">Approved</span>';
+  if(s==='rejected') return '<span class="status-pill rejected">Rejected</span>';
+  if(s==='checked_in'||s===true) return '<span class="status-pill checked_in">Checked In</span>';
+  return `<span class="status-pill">${s}</span>`;
+}
+
+async function api(method, url, body){
+  const opts = { method, headers:{'Content-Type':'application/json'} };
+  if(body) opts.body = JSON.stringify(body);
+  const r = await fetch(API+url, opts);
+  if(!r.ok){ const e=await r.json().catch(()=>({error:r.statusText})); throw new Error(e.error||r.statusText); }
+  return r.json();
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────────
+
+async function init(){
+  try{
+    const dbs = await api('GET','/databases');
+    const sel = document.getElementById('dbSelect');
+    dbs.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent=d; sel.appendChild(o); });
+    setStatus('connected');
+  }catch(e){ setStatus('disconnected'); toast('Cannot connect to server: '+e.message,'error'); }
+}
+
+function setStatus(s){
+  const dot=document.getElementById('statusDot');
+  const txt=document.getElementById('statusText');
+  dot.className='status-dot '+(s==='connected'?'connected':'disconnected');
+  txt.textContent = s==='connected'?'Connected':'Disconnected';
+}
+
+// ── DB / COLLECTION SELECT ─────────────────────────────────────────────────────
+
+async function onDbChange(db){
+  state.db=db; state.col=''; state.docs=[]; state.filtered=[]; state.selected=null;
+  stopAutoRefresh();
+  document.getElementById('colSelect').innerHTML='<option value="">Select Collection</option>';
+  document.getElementById('colSelect').disabled=!db;
+  document.getElementById('addDocBtn').disabled=true;
+  document.getElementById('exportBtn').disabled=true;
+  renderDocList();
+  setPlaceholder();
+  if(!db) return;
+  try{
+    const cols = await api('GET',`/databases/${db}/collections`);
+    const sel = document.getElementById('colSelect');
+    cols.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=formatColName(c); sel.appendChild(o); });
+  }catch(e){ toast(e.message,'error'); }
+}
+
+async function onColChange(col){
+  state.col=col; state.selected=null; state.docs=[];
+  stopAutoRefresh();
+  document.getElementById('addDocBtn').disabled=!col;
+  document.getElementById('exportBtn').disabled=!col;
+  if(!col){ setPlaceholder(); return; }
+  await loadDocs();
+  await loadStats();
+  startAutoRefresh();
+}
+
+async function loadDocs(){
+  showLoading('Fetching records...');
+  try{
+    const docs = await api('GET',`/databases/${state.db}/collections/${state.col}/documents`);
+    state.docs = docs.sort((a,b)=>{
+      const ra=String(a.registrationId||a.regId||a.registerNumber||'');
+      const rb=String(b.registrationId||b.regId||b.registerNumber||'');
+      return ra.localeCompare(rb,undefined,{numeric:true});
+    });
+    applyFilter();
+    document.getElementById('sidebarTitle').textContent = formatColName(state.col);
+  }catch(e){ toast(e.message,'error'); }
+  finally{ hideLoading(); }
+}
+
+async function loadStats(){
+  try{
+    const s = await api('GET',`/databases/${state.db}/collections/${state.col}/stats`);
+    renderStats(s);
+  }catch(e){ /* silent */ }
+}
+
+function applyFilter(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const st = document.getElementById('filterStatus').value;
+  state.filtered = state.docs.filter(d=>{
+    const name=getDocName(d).toLowerCase();
+    const email=getDocEmail(d).toLowerCase();
+    const matchQ = !q || name.includes(q)||email.includes(q)||String(d.registrationId||'').includes(q);
+    const docStatus = d.checkedIn ? 'checked_in' : (d.status||'pending');
+    const matchS = !st || docStatus===st;
+    return matchQ && matchS;
+  });
+  renderDocList();
+  document.getElementById('sidebarCount').textContent = state.filtered.length;
+}
+
+function renderDocList(){
+  const ul = document.getElementById('docList');
+  if(!state.filtered.length){
+    ul.innerHTML=`<li class="empty"><i class="fas fa-inbox"></i><br>${state.col?'No records found':'Select a collection'}</li>`;
+    return;
+  }
+  ul.innerHTML = state.filtered.map(doc=>{
+    const name = getDocName(doc);
+    const email = getDocEmail(doc);
+    const regId = doc.registrationId||doc.regId||doc.registerNumber||'';
+    const status = doc.checkedIn?'checked_in':(doc.status||'pending');
+    const active = state.selected?._id===doc._id?'active':'';
+    return `<li class="list-item ${active}" onclick="selectDoc('${doc._id}')">
+      <div class="list-item-name">${name}</div>
+      ${email?`<div class="list-item-sub">${email}</div>`:''}
+      <div class="list-item-meta">
+        ${regId?`<span style="font-size:11px;color:var(--muted)">#${String(regId).substring(0,10)}</span>`:'<span></span>'}
+        ${statusLabel(status)}
+      </div>
+    </li>`;
+  }).join('');
+}
+
+async function selectDoc(id){
+  state.selected = state.docs.find(d=>String(d._id)===String(id));
+  renderDocList();
+  showLoading('Loading details...');
+  try{
+    const doc = await api('GET',`/databases/${state.db}/collections/${state.col}/documents/${id}`);
+    state.details = doc;
+    renderDetails(doc);
+  }catch(e){ toast(e.message,'error'); }
+  finally{ hideLoading(); }
+}
+
+// ── STATS ──────────────────────────────────────────────────────────────────────
+
+function renderStats(s){
+  const content = document.getElementById('mainContent');
+  const existing = content.querySelector('.stats-grid');
+  const statsHtml = `
+    <div class="stats-grid">
+      <div class="stat-card total"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-val">${s.total}</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-card approved"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div class="stat-val">${s.approved}</div><div class="stat-lbl">Approved</div></div>
+      <div class="stat-card pending"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-val">${s.pending}</div><div class="stat-lbl">Pending</div></div>
+      <div class="stat-card rejected"><div class="stat-icon"><i class="fas fa-times-circle"></i></div><div class="stat-val">${s.rejected}</div><div class="stat-lbl">Rejected</div></div>
+      <div class="stat-card checked"><div class="stat-icon"><i class="fas fa-sign-in-alt"></i></div><div class="stat-val">${s.checkedIn}</div><div class="stat-lbl">Checked In</div></div>
+    </div>`;
+  if(existing){ existing.outerHTML=statsHtml; }
+  else{
+    const ph = content.querySelector('.placeholder');
+    if(ph) ph.style.display='none';
+    content.insertAdjacentHTML('afterbegin',statsHtml);
+  }
+}
+
+// ── DETAILS ────────────────────────────────────────────────────────────────────
+
+function renderDetails(doc){
+  const content = document.getElementById('mainContent');
+  const ph = content.querySelector('.placeholder');
+  if(ph) ph.style.display='none';
+  const old = content.querySelector('.detail-card');
+  if(old) old.remove();
+
+  const name = getDocName(doc);
+  const status = doc.checkedIn?'checked_in':(doc.status||'pending');
+  const isApproved = doc.status==='approved';
+  const isRejected = doc.status==='rejected';
+  const isPending = !doc.status||doc.status==='pending';
+
+  // Fields
+  let fieldsHtml = '';
+  Object.entries(doc).forEach(([k,v])=>{
+    if(k==='_id'||k==='qrCode'||(isImageKey(k)&&isImageVal(v))) return;
+    let val='';
+    if(v===null||v===undefined) val='<em style="color:var(--muted)">—</em>';
+    else if(typeof v==='object') val=`<code style="font-size:11px;background:var(--bg);padding:4px 8px;border-radius:4px;display:block;overflow-x:auto">${JSON.stringify(v,null,2)}</code>`;
+    else if(typeof v==='boolean') val=v?'<span style="color:var(--green)">Yes</span>':'<span style="color:var(--red)">No</span>';
+    else val=String(v).length>200?String(v).substring(0,200)+'…':String(v);
+    fieldsHtml+=`<div class="field-item"><div class="field-label">${formatKey(k)}</div><div class="field-value">${val}</div></div>`;
+  });
+
+  // Images
+  let imagesHtml = '';
+  Object.entries(doc).forEach(([k,v])=>{
+    if(!isImageKey(k)||!isImageVal(v)) return;
+    let src = v.startsWith('data:')?v:('data:image/jpeg;base64,'+v);
+    imagesHtml+=`<div class="img-preview">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px;font-size:14px"><i class="fas fa-image" style="color:var(--accent)"></i> ${formatKey(k)}</div>
+      <img src="${src}" onclick="openImgModal('${src}')" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'100\'%3E%3Crect fill=\'%23333\' width=\'200\' height=\'100\'/%3E%3Ctext fill=\'%23999\' x=\'60\' y=\'55\'%3ENo image%3C/text%3E%3C/svg%3E'">
+      <div class="img-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openImgModal('${src}')"><i class="fas fa-expand"></i> View</button>
+        <a class="btn btn-ghost btn-sm" download="${k}_${Date.now()}.png" href="${src}"><i class="fas fa-download"></i> Download</a>
+      </div>
+    </div>`;
+  });
+
+  // QR section
+  let qrHtml = '';
+  if(doc.qrCode){
+    qrHtml=`<div class="qr-section">
+      <img class="qr-img" src="${doc.qrCode}" alt="QR Code" onclick="openImgModal('${doc.qrCode}')">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:6px">Entry QR Code</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Attendee uses this to check in</p>
+        ${doc.checkInTime?`<div style="font-size:12px;color:var(--blue)"><i class="fas fa-clock"></i> Checked in: ${new Date(doc.checkInTime).toLocaleString()}</div>`:''}
+        <a class="btn btn-ghost btn-sm" style="margin-top:10px" download="qr_${doc._id}.png" href="${doc.qrCode}"><i class="fas fa-download"></i> Download QR</a>
+      </div>
+    </div>`;
+  }
+
+  const card = document.createElement('div');
+  card.className = 'detail-card';
+  card.innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-name">${name}</div>
+        <div style="margin-top:4px">${statusLabel(status)}</div>
+        ${doc.rejectionReason?`<div style="margin-top:8px;font-size:13px;color:var(--red)"><i class="fas fa-info-circle"></i> Reason: ${doc.rejectionReason}</div>`:''}
+      </div>
+      <div class="detail-actions">
+        ${isPending?`
+          <button class="btn btn-success" onclick="approveDoc('${doc._id}')">
+            <i class="fas fa-check"></i> Approve
+          </button>
+          <button class="btn btn-danger" onclick="openRejectModal('${doc._id}')">
+            <i class="fas fa-times"></i> Reject
+          </button>`:''
+        }
+        ${isApproved&&!doc.checkedIn?`<div style="color:var(--muted);font-size:13px"><i class="fas fa-check-circle" style="color:var(--green)"></i> Approved – waiting check-in</div>`:''}
+        ${isRejected?`<div style="color:var(--red);font-size:13px"><i class="fas fa-times-circle"></i> Rejected</div>`:''}
+        <button class="btn btn-ghost btn-sm" onclick="openEditModal('${doc._id}')"><i class="fas fa-edit"></i> Edit</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="openDeleteModal('${doc._id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="fields-grid">${fieldsHtml}</div>
+      ${qrHtml}
+      ${imagesHtml}
+    </div>`;
+
+  content.appendChild(card);
+}
+
+function setPlaceholder(){
+  const content = document.getElementById('mainContent');
+  content.innerHTML=`<div class="placeholder">
+    <div class="placeholder-icon"><i class="fas fa-database"></i></div>
+    <h3>Select a collection to begin</h3>
+    <p style="font-size:14px;margin-top:8px">Choose a database and collection from the header</p>
+  </div>`;
+}
+
+// ── APPROVE ────────────────────────────────────────────────────────────────────
+
+async function approveDoc(id){
+  showLoading('Generating QR & sending email...');
+  try{
+    const r = await api('POST',`/databases/${state.db}/collections/${state.col}/documents/${id}/approve`);
+    toast('Approved! QR sent to attendee.','success');
+    await loadDocs();
+    await loadStats();
+    await selectDoc(id);
+  }catch(e){ toast(e.message,'error'); }
+  finally{ hideLoading(); }
+}
+
+// ── REJECT ─────────────────────────────────────────────────────────────────────
+
+function openRejectModal(id){
+  state.rejectTargetId = id;
+  document.getElementById('rejectReason').value='';
+  openModal('rejectModal');
+}
+
+async function submitReject(){
+  const reason = document.getElementById('rejectReason').value.trim();
+  if(!reason){ toast('Please enter a reason','error'); return; }
+  closeModal('rejectModal');
+  showLoading('Rejecting & sending email...');
+  try{
+    await api('POST',`/databases/${state.db}/collections/${state.col}/documents/${state.rejectTargetId}/reject`,{reason});
+    toast('Rejected. Email sent to attendee.','info');
+    await loadDocs();
+    await loadStats();
+    await selectDoc(state.rejectTargetId);
+  }catch(e){ toast(e.message,'error'); }
+  finally{ hideLoading(); }
+}
+
+// ── ADD / EDIT ─────────────────────────────────────────────────────────────────
+
+function openAddModal(){
+  state.editingDoc = null;
+  document.getElementById('docModalTitle').innerHTML='<i class="fas fa-plus" style="color:var(--accent)"></i> Add Document';
+  document.getElementById('docFormFields').innerHTML=`
+    <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Enter fields as JSON key-value pairs</p>
+    <div class="form-group">
+      <label class="form-label">JSON Data</label>
+      <textarea class="form-input" id="docJsonInput" style="min-height:200px;font-family:monospace;font-size:13px" placeholder='{\n  "name": "John Doe",\n  "email": "john@example.com",\n  "eventName": "Tech Summit 2025"\n}'></textarea>
+    </div>`;
+  openModal('docModal');
+}
+
+async function openEditModal(id){
+  const doc = await api('GET',`/databases/${state.db}/collections/${state.col}/documents/${id}`);
+  state.editingDoc = doc;
+  document.getElementById('docModalTitle').innerHTML='<i class="fas fa-edit" style="color:var(--accent)"></i> Edit Document';
+  const clean = {...doc};
+  delete clean._id;
+  // Remove huge base64 from display
+  Object.keys(clean).forEach(k=>{ if(isImageKey(k)&&isImageVal(clean[k])) clean[k]='[IMAGE DATA PRESERVED]'; });
+  document.getElementById('docFormFields').innerHTML=`
+    <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Edit the JSON. Image fields marked [IMAGE DATA PRESERVED] will remain unchanged.</p>
+    <div class="form-group">
+      <label class="form-label">JSON Data</label>
+      <textarea class="form-input" id="docJsonInput" style="min-height:200px;font-family:monospace;font-size:13px">${JSON.stringify(clean,null,2)}</textarea>
+    </div>`;
+  openModal('docModal');
+}
+
+async function saveDoc(){
+  let data;
+  try{ data = JSON.parse(document.getElementById('docJsonInput').value); }
+  catch(e){ toast('Invalid JSON: '+e.message,'error'); return; }
+
+  // Restore preserved image fields
+  if(state.editingDoc){
+    Object.keys(data).forEach(k=>{
+      if(data[k]==='[IMAGE DATA PRESERVED]'&&state.editingDoc[k]) data[k]=state.editingDoc[k];
+    });
+  }
+
+  closeModal('docModal');
+  showLoading('Saving...');
+  try{
+    if(state.editingDoc){
+      await api('PUT',`/databases/${state.db}/collections/${state.col}/documents/${state.editingDoc._id}`,data);
+      toast('Document updated','success');
+      await selectDoc(state.editingDoc._id);
+    }else{
+      await api('POST',`/databases/${state.db}/collections/${state.col}/documents`,data);
+      toast('Document created','success');
+    }
+    await loadDocs();
+    await loadStats();
+  }catch(e){ toast(e.message,'error'); }
+  finally{ hideLoading(); }
+}
+
+// ── DELETE ─────────────────────────────────────────────────────────────────────
+
+function openDeleteModal(id){
+  state.deleteTargetId = id;
+  openModal('deleteModal');
+}
+
+async function confirmDelete(){
+  closeModal('deleteModal');
+  showLoading('Deleting...');
+  try{
+    await api('DELETE',`/databases/${state.db}/collections/${state.col}/documents/${state.deleteTargetId}`);
+    toast('Document deleted','info');
+    state.selected=null; state.details=null;
+    await loadDocs();
+    await loadStats();
+    setPlaceholder();
+    // Re-render stats
+    const s = await api('GET',`/databases/${state.db}/collections/${state.col}/stats`).catch(()=>null);
+    if(s) renderStats(s);
+  }catch(e){ toast(e.message,'error'); }
+  finally{ hideLoading(); }
+}
+
+// ── EXPORT ─────────────────────────────────────────────────────────────────────
+
+function exportExcel(){
+  const rows=[Object.keys(state.docs[0]||{}).filter(k=>!isImageKey(k)).map(k=>formatKey(k))];
+  state.docs.forEach(doc=>{
+    rows.push(rows[0].map((_,i)=>{
+      const k=Object.keys(doc).filter(k=>!isImageKey(k))[i];
+      const v=doc[k];
+      if(v==null) return '';
+      if(typeof v==='object') return JSON.stringify(v);
+      return String(v);
+    }));
+  });
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),state.col.substring(0,31));
+  XLSX.writeFile(wb,`${state.col}_${new Date().toISOString().split('T')[0]}.xlsx`);
+  toast('Exported successfully','success');
+}
+
+// ── SCANNER ────────────────────────────────────────────────────────────────────
+
+function startScanner(){
+  document.getElementById('startScanBtn').style.display='none';
+  document.getElementById('stopScanBtn').style.display='inline-flex';
+  qrScanner = new Html5Qrcode('qr-reader');
+  qrScanner.start({facingMode:'environment'},{fps:10,qrbox:250},onScanSuccess,()=>{}).catch(e=>{
+    toast('Camera error: '+e,'error');
+    stopScanner();
+  });
+}
+
+function stopScanner(){
+  document.getElementById('startScanBtn').style.display='inline-flex';
+  document.getElementById('stopScanBtn').style.display='none';
+  if(qrScanner){ qrScanner.stop().catch(()=>{}); qrScanner=null; }
+}
+
+async function onScanSuccess(decoded){
+  stopScanner();
+  await processScan(decoded);
+}
+
+async function manualScan(){
+  const v = document.getElementById('manualQrInput').value.trim();
+  if(!v){ toast('Enter QR data','error'); return; }
+  await processScan(v);
+}
+
+async function processScan(data){
+  const resultDiv = document.getElementById('scanResult');
+  resultDiv.innerHTML='<div style="text-align:center;padding:24px"><div class="spinner" style="margin:auto"></div></div>';
+  try{
+    const r = await api('POST','/scan',{qrData:data});
+    const doc=r.document;
+    const name=getDocName(doc);
+    const email=getDocEmail(doc);
+    const alreadyIn=doc.checkedIn;
+
+    resultDiv.innerHTML=`
+      <div class="scan-result success">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <i class="fas fa-user-circle" style="font-size:36px;color:var(--accent)"></i>
+          <div>
+            <div class="scan-attendee-name">${name}</div>
+            ${email?`<div style="font-size:13px;color:var(--muted)">${email}</div>`:''}
+          </div>
+        </div>
+        <div class="${alreadyIn?'checkin-status in':'checkin-status out'}">
+          <i class="fas fa-${alreadyIn?'check-circle':'clock'}"></i>
+          ${alreadyIn?`Already Checked In at ${new Date(doc.checkInTime).toLocaleTimeString()}`:'Not Yet Checked In'}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+          ${Object.entries(doc).filter(([k,v])=>k!=='_id'&&k!=='qrCode'&&k!=='qrToken'&&!isImageKey(k)).slice(0,8).map(([k,v])=>`
+            <div style="background:var(--surface2);border-radius:8px;padding:8px 12px">
+              <div style="font-size:10px;color:var(--muted);text-transform:uppercase">${formatKey(k)}</div>
+              <div style="font-size:13px">${v==null?'—':String(v).substring(0,40)}</div>
+            </div>`).join('')}
+        </div>
+        ${!alreadyIn?`<button class="btn btn-success" style="width:100%" onclick="checkIn('${doc._id}','${r.db}','${r.collection}')">
+          <i class="fas fa-sign-in-alt"></i> Confirm Check-In
+        </button>`:`<div style="color:var(--green);text-align:center;font-weight:600"><i class="fas fa-check-circle"></i> Already Checked In</div>`}
+      </div>`;
+  }catch(e){
+    resultDiv.innerHTML=`<div class="scan-result error">
+      <div style="color:var(--red);font-family:'Syne',sans-serif;font-weight:700;margin-bottom:8px"><i class="fas fa-times-circle"></i> Invalid QR Code</div>
+      <p style="font-size:13px;color:var(--muted)">${e.message}</p>
+    </div>`;
+  }
+}
+
+async function checkIn(id, db, collection){
+  showLoading('Checking in...');
+  try{
+    await api('POST','/checkin',{id,db,collection});
+    toast('✅ Check-in successful!','success');
+    // Re-scan to show updated state
+    await processScan(JSON.stringify({id,db,collection,token:document.querySelector('.scan-result')?.dataset?.token||''}));
+    // Reload if same collection is open
+    if(state.db===db&&state.col===collection){ await loadDocs(); await loadStats(); }
+  }catch(e){ toast(e.message,'error'); }
+  finally{ hideLoading(); }
+}
+
+// ── TAB SWITCHING ──────────────────────────────────────────────────────────────
+
+function switchTab(tab){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===`panel-${tab}`));
+  if(tab!=='scanner') stopScanner();
+}
+
+// ── IMAGE MODAL ────────────────────────────────────────────────────────────────
+
+function openImgModal(src){ document.getElementById('imgModalSrc').src=src; document.getElementById('imgModal').classList.add('open'); }
+function closeImgModal(){ document.getElementById('imgModal').classList.remove('open'); }
+
+// ── AUTO REFRESH ───────────────────────────────────────────────────────────────
+
+function startAutoRefresh(){
+  autoRefreshTimer = setInterval(async()=>{
+    if(!state.db||!state.col) return;
+    try{
+      const docs = await api('GET',`/databases/${state.db}/collections/${state.col}/documents`);
+      if(JSON.stringify(docs.map(d=>d._id))!==JSON.stringify(state.docs.map(d=>d._id))){
+        state.docs=docs; applyFilter();
+        const s=await api('GET',`/databases/${state.db}/collections/${state.col}/stats`).catch(()=>null);
+        if(s) renderStats(s);
+      }
+    }catch(e){}
+  },30000);
+}
+
+function stopAutoRefresh(){ if(autoRefreshTimer){ clearInterval(autoRefreshTimer); autoRefreshTimer=null; } }
+
+// ── START ──────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
